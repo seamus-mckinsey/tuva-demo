@@ -1,0 +1,146 @@
+version: 2
+
+models:
+
+  - name: stg_medical_claim
+    description: >
+      Staging model for raw medical claims data. Contains one row per claim line,
+      including financial amounts and up to 25 diagnosis codes as received from
+      the source system.
+    config:
+      schema: staging
+      tags: ['staging', 'medical_claim']
+
+    columns:
+      - name: claim_id
+        description: Unique identifier for the claim.
+        tests:
+          - not_null
+
+      - name: claim_line_number
+        description: Line number within the claim.
+        tests:
+          - not_null
+
+      - name: claim_type
+        description: Type of claim (e.g. institutional, professional, pharmacy).
+
+      - name: person_id
+        description: Internal identifier for the patient/person.
+
+      - name: member_id
+        description: Member identifier from the payer system.
+
+      - name: revenue_center_code
+        description: Revenue center code associated with the claim line.
+
+      - name: claim_start_date
+        description: Service start date for the claim.
+
+      - name: claim_end_date
+        description: Service end date for the claim.
+
+      - name: paid_date
+        description: Date the claim was paid.
+
+      - name: paid_amount
+        description: Amount paid by the payer for the claim line.
+
+      - name: allowed_amount
+        description: Allowed amount for the claim line.
+
+      - name: charge_amount
+        description: Amount charged by the provider.
+
+      - name: coinsurance_amount
+        description: Coinsurance amount paid by the member.
+
+      - name: copayment_amount
+        description: Copayment amount paid by the member.
+
+      - name: deductible_amount
+        description: Deductible amount applied to the claim line.
+
+      - name: total_cost_amount
+        description: Total cost amount for the claim line.
+
+      - name: diagnosis_code_type
+        description: >
+          Diagnosis code system used for the claim (e.g. ICD-9, ICD-10).
+
+      - name: diagnosis_code_1
+        description: Primary diagnosis code.
+
+      - name: diagnosis_code_2
+        description: Secondary diagnosis code.
+
+      - name: diagnosis_code_3
+        description: Diagnosis code position 3.
+
+      - name: diagnosis_code_4
+        description: Diagnosis code position 4.
+
+      - name: diagnosis_code_5
+        description: Diagnosis code position 5.
+
+      - name: diagnosis_code_6
+        description: Diagnosis code position 6.
+
+      - name: diagnosis_code_7
+        description: Diagnosis code position 7.
+
+      - name: diagnosis_code_8
+        description: Diagnosis code position 8.
+
+      - name: diagnosis_code_9
+        description: Diagnosis code position 9.
+
+      - name: diagnosis_code_10
+        description: Diagnosis code position 10.
+
+      - name: diagnosis_code_11
+        description: Diagnosis code position 11.
+
+      - name: diagnosis_code_12
+        description: Diagnosis code position 12.
+
+      - name: diagnosis_code_13
+        description: Diagnosis code position 13.
+
+      - name: diagnosis_code_14
+        description: Diagnosis code position 14.
+
+      - name: diagnosis_code_15
+        description: Diagnosis code position 15.
+
+      - name: diagnosis_code_16
+        description: Diagnosis code position 16.
+
+      - name: diagnosis_code_17
+        description: Diagnosis code position 17.
+
+      - name: diagnosis_code_18
+        description: Diagnosis code position 18.
+
+      - name: diagnosis_code_19
+        description: Diagnosis code position 19.
+
+      - name: diagnosis_code_20
+        description: Diagnosis code position 20.
+
+      - name: diagnosis_code_21
+        description: Diagnosis code position 21.
+
+      - name: diagnosis_code_22
+        description: Diagnosis code position 22.
+
+      - name: diagnosis_code_23
+        description: Diagnosis code position 23.
+
+      - name: diagnosis_code_24
+        description: Diagnosis code position 24.
+
+      - name: diagnosis_code_25
+        description: Diagnosis code position 25.
+
+

@@ -1,0 +1,211 @@
+version: 2
+
+models:
+
+  - name: cancer_cohort_analysis
+    description: >
+      Analytics-ready data mart summarizing cancer-related medical claims at the
+      person, cancer type, and care setting level. Provides claim counts, service
+      date ranges, total spend metrics, and spend bucket classification for
+      downstream reporting and analysis.
+    config:
+      schema: marts
+      tags: ['marts', 'cancer_cohort_analysis']
+ 
+    columns:
+      # Dimensions / grain
+      - name: person_id
+        description: Unique identifier for the patient/person.
+        tests:
+          - not_null
+
+      - name: cancer_type
+        description: >
+          High-level cancer classification derived from ICD-10 diagnosis codes.
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - breast
+                - lung
+                - colorectal
+                - prostate
+                - pancreatic
+                - liver
+                - gastric
+                - esophageal
+                - head_and_neck
+                - gynecologic
+                - genitourinary
+                - brain_cns
+                - melanoma
+                - non_melanoma_skin
+                - sarcoma
+                - endocrine
+                - multiple_myeloma
+                - leukemia
+                - lymphoma
+                - other_solid_tumor
+                - non_cancer
+
+      - name: care_setting
+        description: Care setting classification for the claims (emergency, inpatient, outpatient, other).
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - emergency
+                - inpatient
+                - outpatient
+                - other
+
+      # Date range
+      - name: claim_start_date
+        description: Earliest service start date across all claims in the group.
+
+      - name: claim_end_date
+        description: Latest service end date across all claims in the group.
+
+      # Volume metrics
+      - name: total_claims
+        description: Count of distinct claims for the person, cancer type, and care setting.
+        tests:
+          - not_null
+
+      - name: total_claim_lines
+        description: Total number of claim lines for the person, cancer type, and care setting.
+        tests:
+          - not_null
+
+      # Financial metrics
+      - name: total_cost_amount
+        description: Total cost amount summed across all claim lines.
+        tests:
+          - not_null
+
+      - name: total_paid_amount
+        description: Total amount paid by the payer across all claim lines.
+
+      - name: total_allowed_amount
+        description: Total allowed amount across all claim lines.
+
+      - name: total_charge_amount
+        description: Total amount charged by providers across all claim lines.
+
+      - name: total_coinsurance_amount
+        description: Total coinsurance amount paid by the member.
+
+      - name: total_copayment_amount
+        description: Total copayment amount paid by the member.
+
+      - name: total_deductible_amount
+        description: Total deductible amount applied across all claim lines.
+
+      # Derived segmentation
+      - name: spend_bucket
+        description: >
+          Spend segmentation bucket based on total cost amount aggregated at the
+          person, cancer type, and care setting level.
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - "Very High Spend (>$100K)"
+                - "High Spend ($50K-$100K)"
+                - "Medium Spend ($10K-$50K)"
+                - "Low Spend (<$10K)"
+
+
+  - name: qtr_cancer_claims_analysis
+    description: >
+      Quarterly analytics data mart summarizing cancer-related medical claims by
+      cancer type and care setting. Provides patient counts, claim volumes, and
+      aggregated financial metrics to support trend analysis and executive
+      reporting.
+    config:
+      schema: marts
+      tags: ['marts', 'cancer_claims_analysis']
+
+    columns:
+      # Dimensions
+      - name: cancer_type
+        description: High-level cancer classification derived from ICD-10 diagnosis codes.
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - breast
+                - lung
+                - colorectal
+                - prostate
+                - pancreatic
+                - liver
+                - gastric
+                - esophageal
+                - head_and_neck
+                - gynecologic
+                - genitourinary
+                - brain_cns
+                - melanoma
+                - non_melanoma_skin
+                - sarcoma
+                - endocrine
+                - multiple_myeloma
+                - leukemia
+                - lymphoma
+                - other_solid_tumor
+                - non_cancer
+
+      - name: care_setting
+        description: Care setting classification for the claims.
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - emergency
+                - inpatient
+                - outpatient
+                - other
+
+      # Time dimension
+      - name: claim_quarter
+        description: Calendar quarter derived from the claim start date (values 1–4).
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4]
+
+      # Volume metrics
+      - name: unique_patients
+        description: Number of distinct patients with cancer-related claims in the quarter.
+        tests:
+          - not_null
+
+      - name: total_claims
+        description: Number of distinct claims in the quarter.
+        tests:
+          - not_null
+
+      # Financial metrics
+      - name: total_cost_amount
+        description: Total cost amount summed across all claim lines in the quarter.
+        tests:
+          - not_null
+
+      - name: total_paid_amount
+        description: Total amount paid by the payer in the quarter.
+
+      - name: total_allowed_amount
+        description: Total allowed amount in the quarter.
+
+      - name: total_charge_amount
+        description: Total amount charged by providers in the quarter.
+
+      - name: total_coinsurance_amount
+        description: Total coinsurance amount paid by members in the quarter.
+
+      - name: total_copayment_amount
+        description: Total copayment amount paid by members in the quarter.
+
+      - name: total_deductible_amount
+        description: Total deductible amount applied in the quarter.
