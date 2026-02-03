@@ -1,0 +1,119 @@
+version: 2
+
+models:
+
+  - name: int_medical_claim_cancer
+    description: >
+      Intermediate model identifying cancer-related medical claim lines using ICD-10
+      diagnosis codes. Collapses multiple diagnosis positions into a single primary
+      diagnosis, enriches with revenue center metadata, classifies cancer type, and
+      derives care setting.
+    config:
+      schema: intermediate
+      tags: ['intermediate', 'int_medical_claim_cancer']
+
+    columns:
+      # Identifiers
+      - name: claim_id
+        description: Unique identifier for the claim.
+        tests:
+          - not_null
+
+      - name: claim_line_number
+        description: Line number within the claim.
+        tests:
+          - not_null
+
+      - name: person_id
+        description: Identifier for the patient/person.
+        tests:
+          - not_null
+
+      - name: member_id
+        description: Member identifier from the payer system.
+
+      # Dates
+      - name: claim_start_date
+        description: Service start date for the claim line.
+
+      - name: claim_end_date
+        description: Service end date for the claim line.
+
+      - name: paid_date
+        description: Date the claim line was paid.
+
+      # Financial amounts
+      - name: paid_amount
+        description: Amount paid by the payer for the claim line.
+
+      - name: allowed_amount
+        description: Allowed amount for the claim line.
+
+      - name: charge_amount
+        description: Amount charged by the provider.
+
+      - name: coinsurance_amount
+        description: Coinsurance amount paid by the member.
+
+      - name: copayment_amount
+        description: Copayment amount paid by the member.
+
+      - name: deductible_amount
+        description: Deductible amount applied to the claim line.
+
+      - name: total_cost_amount
+        description: Total cost amount for the claim line.
+
+      # Diagnosis & oncology logic
+      - name: diagnosis_code
+        description: >
+          Primary cancer-related diagnosis code derived using COALESCE across all
+          diagnosis code positions (1–25).
+        tests:
+          - not_null
+
+      - name: cancer_type
+        description: >
+          High-level cancer classification derived from ICD-10 diagnosis code
+          patterns (e.g. breast, lung, colorectal, hematologic).
+        tests:
+          - accepted_values:
+              values:
+                - breast
+                - lung
+                - colorectal
+                - prostate
+                - pancreatic
+                - liver
+                - gastric
+                - esophageal
+                - head_and_neck
+                - gynecologic
+                - genitourinary
+                - brain_cns
+                - melanoma
+                - non_melanoma_skin
+                - sarcoma
+                - endocrine
+                - multiple_myeloma
+                - leukemia
+                - lymphoma
+                - other_solid_tumor
+                - non_cancer
+
+      # Revenue center enrichment
+      - name: revenue_center_description
+        description: Human-readable description of the revenue center code.
+
+      # Care setting
+      - name: care_setting
+        description: >
+          Derived care setting based on revenue center code classification
+          (emergency, inpatient, outpatient, other).
+        tests:
+          - accepted_values:
+              values:
+                - emergency
+                - inpatient
+                - outpatient
+                - other

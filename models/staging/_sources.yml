@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: input_layer        # or 'raw' depending on where medical_claim lives
+    tables:
+      - name: medical_claim
+        description: "Raw medical claims data"
+        columns:
+          - name: claim_id
+            description: Unique identifier for a claim
+          - name: person_id
+            description: Unique identifier for each person
