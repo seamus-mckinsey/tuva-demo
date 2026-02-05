@@ -19,6 +19,24 @@ vars:
   quality_measures_period_end: "2018-12-31"
 
 model-paths: ["models"]
+
+# Oncology mart: cancer cohort and cost analysis
+models:
+  the_tuva_project_demo:
+    oncology:
+      staging:
+        +schema: oncology_staging
+        +materialized: view
+        +tags: ['oncology', 'staging']
+      intermediate:
+        +schema: oncology_intermediate
+        +materialized: view
+        +tags: ['oncology', 'intermediate']
+      marts:
+        +schema: oncology_marts
+        +materialized: table
+        +tags: ['oncology', 'marts']
+
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
 seed-paths: ["seeds"]

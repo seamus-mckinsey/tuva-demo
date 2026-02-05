@@ -1,0 +1,159 @@
+version: 2
+
+models:
+  # Staging Models
+  - name: oncology__stg_cancer_conditions
+    description: Conditions identified as cancer/neoplasm via ICD-10-CM (C00-D49). Used for cohort definition.
+    columns:
+      - name: person_id
+        description: Unique patient identifier
+      - name: normalized_code
+        description: ICD-10-CM code (no dot)
+
+  - name: oncology__stg_encounters
+    description: Encounters with paid amounts > 0 for identifying active cancer treatment.
+    columns:
+      - name: person_id
+        description: Unique patient identifier
+      - name: encounter_start_date
+        description: Start date of encounter
+
+  - name: oncology__stg_medical_claims
+    description: Medical claims with paid amounts > 0 for cost analysis.
+    columns:
+      - name: person_id
+        description: Unique patient identifier
+      - name: claim_id
+        description: Unique claim identifier
+      - name: encounter_type
+        description: Type of encounter (Inpatient, Outpatient, ER, etc.)
+      - name: paid_amount
+        description: Total amount paid for the claim (rounded to 2 decimals)
+
+  - name: oncology__stg_pharmacy_claims
+    description: Pharmacy claims with paid amounts > 0 for cost analysis.
+    columns:
+      - name: person_id
+        description: Unique patient identifier
+      - name: paid_amount
+        description: Total amount paid for the pharmacy claim (rounded to 2 decimals)
+
+  - name: oncology__stg_patients
+    description: Patient demographics for cohort analysis.
+    columns:
+      - name: person_id
+        description: Unique patient identifier
+      - name: birth_date
+        description: Patient date of birth
+      - name: death_date
+        description: Patient date of death (if applicable)
+      - name: sex
+        description: Patient sex
+      - name: race
+        description: Patient race
+      - name: ethnicity
+        description: Patient ethnicity
+
+  # Intermediate Models
+  - name: oncology__int_active_cancer_patients
+    description: Active cancer patients (encounter within last 6 months) with primary cancer type mapped to human-readable names.
+    columns:
+      - name: person_id
+        description: Unique patient identifier
+      - name: birth_date
+        description: Patient date of birth
+      - name: death_date
+        description: Patient date of death (if applicable)
+      - name: sex
+        description: Patient sex
+      - name: race
+        description: Patient race
+      - name: ethnicity
+        description: Patient ethnicity
+      - name: cancer_type
+        description: Human-readable primary cancer type (e.g., Breast Cancer, Lung Cancer)
+
+  - name: oncology__int_patient_costs
+    description: Total costs per patient with medical/pharmacy split and cost driver classification.
+    columns:
+      - name: person_id
+        description: Unique patient identifier
+      - name: medical_cost
+        description: Total medical claim costs (rounded to 2 decimals)
+      - name: pharmacy_cost
+        description: Total pharmacy claim costs (rounded to 2 decimals)
+      - name: total_cost
+        description: Total medical + pharmacy costs (rounded to 2 decimals)
+      - name: cost_driver
+        description: "Classification: Pharmacy-Driven (>=60% pharmacy), Mixed (20-60% pharmacy), or Medical-Driven (<20% pharmacy)"
+
+  # Mart Models
+  - name: oncology__cost_by_cancer_type
+    description: Cost summary by cancer type including patient counts and cost metrics.
+    columns:
+      - name: cancer_type
+        description: Human-readable cancer type
+      - name: patient_count
+        description: Distinct count of patients with this cancer type
+      - name: total_paid
+        description: Total paid amount for all patients with this cancer type (rounded to 2 decimals)
+      - name: avg_paid_per_patient
+        description: Average total cost per patient (rounded to 2 decimals)
+      - name: pct_total_oncology_spend
+        description: Percentage of total oncology spending attributable to this cancer type (rounded to 2 decimals)
+
+  - name: oncology__cost_by_care_setting
+    description: Cost breakdown by care setting (Inpatient, Outpatient, ER, etc.) for medical claims only.
+    columns:
+      - name: care_setting
+        description: Type of care setting (encounter_type)
+      - name: patient_count
+        description: Distinct count of patients treated in this setting
+      - name: claim_count
+        description: Total number of claims in this setting
+      - name: total_paid
+        description: Total amount paid in this care setting (rounded to 2 decimals)
+      - name: pct_total_oncology_spend
+        description: Percentage of total medical spending in this care setting (rounded to 2 decimals)
+
+  - name: oncology__cost_by_driver
+    description: Cost breakdown by cost driver classification and cancer type.
+    columns:
+      - name: cost_driver
+        description: "Pharmacy-Driven, Mixed, or Medical-Driven"
+      - name: cancer_type
+        description: Human-readable cancer type
+      - name: patient_count
+        description: Distinct count of patients in this segment
+      - name: total_cost
+        description: Total medical + pharmacy costs (rounded to 2 decimals)
+      - name: pharmacy_cost
+        description: Total pharmacy costs (rounded to 2 decimals)
+      - name: medical_cost
+        description: Total medical costs (rounded to 2 decimals)
+
+  - name: oncology__cost_by_patient_demo
+    description: Cost breakdown by patient demographics and cancer type.
+    columns:
+      - name: cancer_type
+        description: Human-readable cancer type
+      - name: sex
+        description: Patient sex
+      - name: race
+        description: Patient race
+      - name: ethnicity
+        description: Patient ethnicity
+      - name: patient_count
+        description: Count of patients in this demographic segment
+      - name: avg_age
+        description: Average age of patients in this segment (rounded to 2 decimals)
+      - name: deceased_count
+        description: Count of deceased patients in this segment
+      - name: total_cost
+        description: Total costs for this demographic segment (rounded to 2 decimals)
+      - name: avg_cost_per_patient
+        description: Average cost per patient in this segment (rounded to 2 decimals)
+      - name: total_medical_cost
+        description: Total medical costs for this segment (rounded to 2 decimals)
+      - name: total_pharmacy_cost
+        description: Total pharmacy costs for this segment (rounded to 2 decimals)
